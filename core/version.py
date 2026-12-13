@@ -7,7 +7,7 @@ To change the version run:  python scripts/bump_version.py 2.6.1
 APP_NAME = "BMX Quest Pro"
 
 # major.minor.patch - must be lower than the latest GitHub Release tag for an update to show up.
-APP_VERSION = "2.8.0"
+APP_VERSION = "2.8.1"
 
 # GitHub repository that publishes the releases (owner/name).
 GITHUB_REPO = "bo7med-x/BMX-Quest-Pro"
