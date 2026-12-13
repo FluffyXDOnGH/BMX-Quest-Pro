@@ -284,7 +284,7 @@ async def run_ps_playlist(items: list, loop: bool, emit, should_stop, token: str
                           proxy: str | None = None, platform: str = "ps5"):
     from core.gateway_presence import GatewayPresence
 
-    platform = platform if platform in ("ps5", "ps4") else "ps5"
+    platform = platform if platform in ("ps5", "ps4", "xbox") else "ps5"
     emit({"type": "state", "key": "preparing"})
     gw = GatewayPresence(token, USER_AGENT, proxy=proxy)
     try:

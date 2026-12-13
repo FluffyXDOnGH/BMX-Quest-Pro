@@ -84,7 +84,9 @@ class FakeGamePage(QWidget):
         super().__init__()
         self.win, self.account = win, account
         self.is_ps = platform == "ps"
-        self._kind = "ps" if self.is_ps else ""
+        self.is_xbox = platform == "xbox"
+        self.is_console = self.is_ps or self.is_xbox
+        self._kind = "ps" if self.is_ps else ("xbox" if self.is_xbox else "")
         self.items: list[dict] = []
         self._results: list[tuple] = []
         self._loaded = False
@@ -103,7 +105,8 @@ class FakeGamePage(QWidget):
         self.state = Chip(t("fg_idle"), "info", "gamepad")
         self.count_chip = Chip("0", "gold", "layers")
         self.sync_btn = mk_btn(t("fg_sync"), "ghost", lambda: self._sync(True), icon="refresh")
-        self.header = page_header(t("fgps_title" if self.is_ps else "fg_title"), account["username"],
+        self.header = page_header(t("fgxb_title" if self.is_xbox else ("fgps_title" if self.is_ps else "fg_title")),
+                                  account["username"],
                                   [self.count_chip, self.state, self.sync_btn])
         lay.addWidget(self.header)
 
@@ -115,7 +118,7 @@ class FakeGamePage(QWidget):
         ll = QVBoxLayout(self.left)
         ll.setContentsMargins(18, 16, 18, 16)
         ll.setSpacing(10)
-        ll.addWidget(section_title("search", t("fgps_catalog" if self.is_ps else "fg_catalog"), VIOLET))
+        ll.addWidget(section_title("search", t("fgxb_catalog" if self.is_xbox else ("fgps_catalog" if self.is_ps else "fg_catalog")), VIOLET))
         self.search = QLineEdit()
         self.search.setPlaceholderText(t("fg_search"))
         self.search.setClearButtonEnabled(True)
@@ -204,7 +207,10 @@ class FakeGamePage(QWidget):
         self.mode_btn.setCheckable(True)
         self.mode_btn.setToolTip(t("fgps_ps4_tip" if self.is_ps else "fg_show_tip"))
         mrow.addWidget(self.mode_btn)
-        mrow.addWidget(mk_label(t("fgps_hint" if self.is_ps else "fg_win_hint"), "muted", wrap=True), 1)
+        if self.is_xbox:
+            self.mode_btn.hide()
+        mrow.addWidget(mk_label(t("fgxb_hint" if self.is_xbox else ("fgps_hint" if self.is_ps else "fg_win_hint")),
+                                "muted", wrap=True), 1)
         rl.addLayout(mrow)
 
         self.now_lbl = mk_label(t("fg_nothing"), "h3")
@@ -287,7 +293,7 @@ class FakeGamePage(QWidget):
 
     def _search(self):
         try:
-            rows = db.search_games_sync(self.search.text(), win_only=not self.is_ps)
+            rows = db.search_games_sync(self.search.text(), win_only=not self.is_console)
         except Exception:
             return
         self._results = rows
@@ -434,7 +440,10 @@ class FakeGamePage(QWidget):
         self.bar.set_fraction(0, 200)
         self._sync_buttons()
         ev = self._ev
-        if self.is_ps:
+        if self.is_xbox:
+            coro = fgps_run_coro(self.account["user_id"], playlist, loop, lambda d: ev.event.emit(d),
+                                 stop.is_set, "xbox")
+        elif self.is_ps:
             coro = fgps_run_coro(self.account["user_id"], playlist, loop, lambda d: ev.event.emit(d),
                                  stop.is_set, "ps4" if self.mode_btn.isChecked() else "ps5")
         else:

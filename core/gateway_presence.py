@@ -221,7 +221,7 @@ class GatewayPresence:
             "application_id": app_id,
             "timestamps": {"start": start or int(time.time() * 1000)},
         }
-        if platform:                      # ps5 / ps4 → «Playing X on PlayStation»
+        if platform:                      # ps5 / ps4 / xbox
             self._activity["platform"] = platform
         await self.ws.send_json({
             "op": 3,

@@ -843,7 +843,10 @@ for _code, _d in EXTRA19.items():
 
 EXTRA20 = {
     "ar": {
-        "nav_fake": "ألعاب الكمبيوتر", "nav_fake_ps": "ألعاب بلايستيشن",
+        "nav_fake": "ألعاب الكمبيوتر", "nav_fake_ps": "ألعاب بلايستيشن", "nav_fake_xbox": "ألعاب إكسبوكس",
+        "fgxb_title": "اللعب المزيف — إكسبوكس",
+        "fgxb_catalog": "ألعاب إكسبوكس (كتالوج ديسكورد)",
+        "fgxb_hint": "بيظهر على بروفايلك «Playing X on Xbox» بأيقونة اللعبة الرسمية، من غير ويندوز ولا ديسكورد ديسكتوب.",
         "fg_title": "اللعب المزيف — كمبيوتر",
         "fgps_title": "اللعب المزيف — بلايستيشن",
         "fgps_catalog": "ألعاب بلايستيشن (كتالوج ديسكورد)",
@@ -854,7 +857,10 @@ EXTRA20 = {
         "fgps_no_token": "الحساب ده مالوش توكن محفوظ",
     },
     "en": {
-        "nav_fake": "PC Games", "nav_fake_ps": "PlayStation Games",
+        "nav_fake": "PC Games", "nav_fake_ps": "PlayStation Games", "nav_fake_xbox": "Xbox Games",
+        "fgxb_title": "Fake Game - Xbox",
+        "fgxb_catalog": "Xbox games (Discord catalog)",
+        "fgxb_hint": "Shows \"Playing X on Xbox\" on your profile with the game's official icon. No Windows or Discord desktop needed.",
         "fg_title": "Fake Game - PC",
         "fgps_title": "Fake Game - PlayStation",
         "fgps_catalog": "PlayStation games (Discord catalog)",

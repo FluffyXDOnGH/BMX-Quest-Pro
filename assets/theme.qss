@@ -184,7 +184,7 @@ QFrame#accentBar {
 /* ───────────── Navigation ───────────── */
 QPushButton#nav {
     text-align: left;
-    padding: 10px 14px;
+    padding: 9px 14px;
     border-radius: 12px;
     border: 1px solid transparent;
     color: #D2DAEC;
@@ -197,7 +197,7 @@ QPushButton#nav:hover {
 }
 QPushButton#nav:pressed {
     background: rgba(246, 183, 60, 0.14);
-    padding: 12px 14px 8px 14px;
+    padding: 11px 14px 7px 14px;
 }
 QPushButton#nav:checked {
     color: #FFFFFF;

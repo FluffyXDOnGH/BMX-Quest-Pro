@@ -1,6 +1,7 @@
 from PySide6.QtCore import (QAbstractAnimation, QEasingCurve, QPointF, QRectF, QTimer, QVariantAnimation, Qt, Signal)
 from PySide6.QtGui import (QBrush, QColor, QLinearGradient, QPainter, QPainterPath, QPen)
-from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QScrollArea, QStackedWidget, QVBoxLayout,
+                               QWidget)
 from ui.effects import reveal, settle
 from ui.i18n import t
 from ui.pages.about import AboutPage
@@ -155,20 +156,36 @@ class AccountShell(QWidget):
                              ("gamepad", t("nav_fake_ps")),
                              ("shield", t("menu_proxies")), ("sliders", t("nav_settings")),
                              ("user", t("nav_about")),
-                             ("activity", t("nav_status"))])
+                             ("activity", t("nav_status")),
+                             ("gamepad", t("nav_fake_xbox"))])
         # page index 8, but shown right under the dashboard
         self.nav.layout().insertWidget(1, self.nav.group.button(8))
-        sl.addWidget(self.nav)
-        sl.addStretch()
+        # page index 9 (Xbox), shown right under PlayStation
+        self.nav.layout().insertWidget(6, self.nav.group.button(9))
+        nav_scroll = QScrollArea()
+        nav_scroll.setWidgetResizable(True)
+        nav_scroll.setFrameShape(QFrame.NoFrame)
+        nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        nav_scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        nav_scroll.viewport().setAutoFillBackground(False)
+        nav_scroll.setStyleSheet(
+            "QScrollArea { background: transparent; border: none; }"
+            "QScrollBar:vertical { background: transparent; width: 4px; margin: 0; }"
+            "QScrollBar::handle:vertical { background: rgba(255,255,255,0.18); border-radius: 2px; min-height: 24px; }"
+            "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }"
+            "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }")
+        nav_scroll.setWidget(self.nav)
+        sl.addWidget(nav_scroll, 1)
+        sl.addSpacing(8)
         sl.addWidget(mk_btn(t("menu_switch"), "ghost", self.switchRequested.emit, icon="swap"))
         sl.addWidget(mk_btn(t("menu_exit"), "ghostDanger", self.exitRequested.emit, icon="logout"))
         lay.addWidget(side)
 
         self.pages = QStackedWidget()
-        self.dash = self.quests = self.hype = self.fake = self.fake_ps = self.proxies = self.settings = self.about = None
-        self._built = [False] * 9
+        self.dash = self.quests = self.hype = self.fake = self.fake_ps = self.fake_xbox = self.proxies = self.settings = self.about = None
+        self._built = [False] * 10
         self._placeholders = []
-        for _ in range(9):
+        for _ in range(10):
             ph = QWidget()
             self._placeholders.append(ph)
             self.pages.addWidget(ph)
@@ -211,6 +228,9 @@ class AccountShell(QWidget):
             return self.settings
         if i == 8:
             return AccountStatusPage(a, w)
+        if i == 9:
+            self.fake_xbox = FakeGamePage(a, w, "xbox")
+            return self.fake_xbox
         self.about = AboutPage(w)
         return self.about
 
@@ -225,7 +245,7 @@ class AccountShell(QWidget):
         self.pages.insertWidget(i, pg)
 
     def _prebuild_next(self):
-        for i in range(9):
+        for i in range(10):
             if not self._built[i]:
                 self._ensure(i)
                 QTimer.singleShot(PREBUILD_GAP_MS, self, self._prebuild_next)
