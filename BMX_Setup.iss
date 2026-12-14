@@ -6,7 +6,7 @@
 ; ============================================================
 
 #define MyAppName      "BMX Quest Pro"
-#define MyAppVersion   "2.8.1"
+#define MyAppVersion   "2.8.2"
 #define MyAppPublisher "BO7MEDX"
 #define MyAppExe       "BMX.exe"
 #define BuildDir       "build_out\main.dist"
