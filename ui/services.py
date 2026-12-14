@@ -801,3 +801,16 @@ async def fgps_run_coro(uid, items, loop, emit, should_stop, platform="ps5"):
     except Exception as e:  # noqa
         emit({"type": "error", "key": exc_key(e)})
         return "error"
+
+
+async def lab_run_coro(uid, cfg, emit, should_stop):
+    from core.presence_lab import run_lab
+    try:
+        token = await db.get_token(uid)
+        if not token:
+            emit({"type": "error", "key": "fgps_no_token"})
+            return "error"
+        return await run_lab(cfg, emit, should_stop, token, _proxy_for(uid))
+    except Exception as e:  # noqa
+        emit({"type": "error", "key": exc_key(e)})
+        return "error"

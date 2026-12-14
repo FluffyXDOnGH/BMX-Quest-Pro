@@ -9,6 +9,7 @@ from ui.pages.account_status import AccountStatusPage
 from ui.pages.dashboard import DashboardPage
 from ui.pages.fakegame import FakeGamePage
 from ui.pages.hypesquad import HypeSquadPage
+from ui.pages.presencelab import PresenceLabPage
 from ui.pages.proxies import ProxiesPage
 from ui.pages.quests import QuestsPage
 from ui.pages.settings import SettingsPage
@@ -157,11 +158,14 @@ class AccountShell(QWidget):
                              ("shield", t("menu_proxies")), ("sliders", t("nav_settings")),
                              ("user", t("nav_about")),
                              ("activity", t("nav_status")),
-                             ("gamepad", t("nav_fake_xbox"))])
+                             ("gamepad", t("nav_fake_xbox")),
+                             ("bolt", t("nav_lab"))])
         # page index 8, but shown right under the dashboard
         self.nav.layout().insertWidget(1, self.nav.group.button(8))
         # page index 9 (Xbox), shown right under PlayStation
         self.nav.layout().insertWidget(6, self.nav.group.button(9))
+        # page index 10 (Presence Lab), shown right under Xbox
+        self.nav.layout().insertWidget(7, self.nav.group.button(10))
         nav_scroll = QScrollArea()
         nav_scroll.setWidgetResizable(True)
         nav_scroll.setFrameShape(QFrame.NoFrame)
@@ -182,10 +186,10 @@ class AccountShell(QWidget):
         lay.addWidget(side)
 
         self.pages = QStackedWidget()
-        self.dash = self.quests = self.hype = self.fake = self.fake_ps = self.fake_xbox = self.proxies = self.settings = self.about = None
-        self._built = [False] * 10
+        self.dash = self.quests = self.hype = self.fake = self.fake_ps = self.fake_xbox = self.lab = self.proxies = self.settings = self.about = None
+        self._built = [False] * 11
         self._placeholders = []
-        for _ in range(10):
+        for _ in range(11):
             ph = QWidget()
             self._placeholders.append(ph)
             self.pages.addWidget(ph)
@@ -231,6 +235,9 @@ class AccountShell(QWidget):
         if i == 9:
             self.fake_xbox = FakeGamePage(a, w, "xbox")
             return self.fake_xbox
+        if i == 10:
+            self.lab = PresenceLabPage(a, w)
+            return self.lab
         self.about = AboutPage(w)
         return self.about
 
@@ -245,7 +252,7 @@ class AccountShell(QWidget):
         self.pages.insertWidget(i, pg)
 
     def _prebuild_next(self):
-        for i in range(10):
+        for i in range(11):
             if not self._built[i]:
                 self._ensure(i)
                 QTimer.singleShot(PREBUILD_GAP_MS, self, self._prebuild_next)

@@ -18,11 +18,14 @@ GATEWAY_URL = "wss://gateway.discord.gg/?v=10&encoding=json"
 class GatewayPresence:
     def __init__(self, token: str, user_agent: str,
                  client_build: int = 539951,
-                 proxy: str | None = None):
+                 proxy: str | None = None,
+                 device: str = "desktop", status: str = "online"):
         self.token = token
         self.user_agent = user_agent
         self.client_build = client_build
         self.proxy = proxy
+        self.device = device if device in ("desktop", "ios", "android") else "desktop"
+        self._status = status if status in ("online", "idle", "dnd", "invisible") else "online"
         self.session: aiohttp.ClientSession | None = None
         self.ws: aiohttp.ClientWebSocketResponse | None = None
         self._hb_task: asyncio.Task | None = None
@@ -107,25 +110,36 @@ class GatewayPresence:
                     await asyncio.sleep(wait)
             raise RuntimeError("gateway: all reconnect attempts failed")
 
+    def _properties(self) -> dict:
+        if self.device == "ios":
+            return {"os": "iOS", "browser": "Discord iOS", "device": "iPhone15,2",
+                    "system_locale": "en-US", "release_channel": "stable",
+                    "client_build_number": self.client_build}
+        if self.device == "android":
+            return {"os": "Android", "browser": "Discord Android", "device": "Pixel 7",
+                    "system_locale": "en-US", "release_channel": "stable",
+                    "client_build_number": self.client_build}
+        return {
+            "os": "Windows",
+            "browser": "Chrome",
+            "device": "",
+            "system_locale": "en-US",
+            "browser_user_agent": self.user_agent,
+            "browser_version": "138.0.7204.251",
+            "os_version": "10",
+            "release_channel": "stable",
+            "client_build_number": self.client_build,
+        }
+
     async def _identify(self):
         payload = {
             "op": 2,
             "d": {
                 "token": self.token,
                 "capabilities": 30717,
-                "properties": {
-                    "os": "Windows",
-                    "browser": "Chrome",
-                    "device": "",
-                    "system_locale": "en-US",
-                    "browser_user_agent": self.user_agent,
-                    "browser_version": "138.0.7204.251",
-                    "os_version": "10",
-                    "release_channel": "stable",
-                    "client_build_number": self.client_build,
-                },
+                "properties": self._properties(),
                 "presence": {
-                    "status": "online",
+                    "status": self._status,
                     "since": 0,
                     "activities": [self._activity] if self._activity else [],
                     "afk": False,
@@ -228,7 +242,24 @@ class GatewayPresence:
             "d": {
                 "since": 0,
                 "activities": [self._activity],
-                "status": "online",
+                "status": self._status,
+                "afk": False,
+            },
+        })
+
+    async def set_presence(self, activities: list, status: str | None = None):
+        """Generic presence: any activity types (0-5) + status."""
+        if status in ("online", "idle", "dnd", "invisible"):
+            self._status = status
+        self._activity = activities[0] if activities else None
+        await self._ensure_connected()
+        print(f"[gw] → set_presence device={self.device} status={self._status} n={len(activities)}")
+        await self.ws.send_json({
+            "op": 3,
+            "d": {
+                "since": 0,
+                "activities": list(activities),
+                "status": self._status,
                 "afk": False,
             },
         })
@@ -243,7 +274,7 @@ class GatewayPresence:
                 "d": {
                     "since": 0,
                     "activities": [],
-                    "status": "online",
+                    "status": self._status,
                     "afk": False,
                 },
             })

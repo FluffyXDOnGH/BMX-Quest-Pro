@@ -58,6 +58,9 @@
 ### 5b. Fake Game (Xbox)
 - **Console Presence Simulator:** Simulates Xbox game activity ("Playing X on Xbox") on your Discord profile using the same detectable catalog and Gateway presence engine.
 
+### 5c. Extra Features
+- **Presence Lab:** Appear as Desktop / iPhone / Android, pick your status, and set a custom activity (Playing, Streaming, Listening, Watching, Competing, or a custom status) with details, link and elapsed timer.
+
 ### 6. Proxies
 - **Proxy Manager:** Add, import, enable/disable, and organize proxies with support for standard formats (`host:port`, `user:pass@host:port`, `host:port:user:pass`, and `http://` / `socks4://` / `socks5://`).
 - **Health Checks:** Test proxy connectivity and latency against Discord endpoints before routing account traffic through them.

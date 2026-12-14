@@ -595,16 +595,24 @@ class Avatar(QWidget):
 
     def _fade_in(self):
         self._img_op = 0.0
-        if self._img_anim is not None:
-            self._img_anim.stop()
+        old, self._img_anim = self._img_anim, None
+        if old is not None:
+            try:
+                old.stop()
+            except RuntimeError:
+                pass
         a = QVariantAnimation(self)
         a.setDuration(420)
         a.setStartValue(0.0)
         a.setEndValue(1.0)
         a.setEasingCurve(QEasingCurve.OutCubic)
         a.valueChanged.connect(self._set_op)
+        a.finished.connect(self._fade_done)
         a.start(QVariantAnimation.DeleteWhenStopped)
         self._img_anim = a
+
+    def _fade_done(self):
+        self._img_anim = None
 
     def _set_op(self, v):
         self._img_op = float(v)
